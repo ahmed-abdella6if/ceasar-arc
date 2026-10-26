@@ -4,9 +4,11 @@ import { heroImage } from '../data/content.js'
 import { useLang } from '../i18n/LanguageContext.jsx'
 import SmartImage from './SmartImage.jsx'
 import ConsultationForm from './ConsultationForm.jsx'
-import { ArrowIcon } from './Icons.jsx'
+import { ArrowIcon, OfferIcon } from './Icons.jsx'
 
 const ease = [0.22, 1, 0.36, 1]
+/* Labels come from src/i18n/strings.js (hero.offers.<id>) */
+const offerIds = ['warranty', 'design', 'visit']
 const up = (delay) => ({
   initial: { opacity: 0, y: 30 },
   animate: { opacity: 1, y: 0 },
@@ -46,12 +48,21 @@ export default function Hero() {
           >
             {h.headlineA}
             <br />
-            <span className="text-bronze-light">{h.headlineAccent}</span> {h.headlineB}
+            <span className="text-bronze-light">{h.headlineAccent}</span>
+            {h.headlineB && ` ${h.headlineB}`}
           </motion.h1>
           <motion.p {...up(0.5)} className="mt-7 max-w-xl text-base font-light leading-8 text-paper/80 sm:text-lg sm:leading-9">
             {h.text}
           </motion.p>
-          <motion.div {...up(0.65)} className="mt-9">
+          <motion.ul {...up(0.6)} aria-label={h.offersLabel} className="mt-8 grid max-w-2xl gap-3 sm:grid-cols-3">
+            {offerIds.map((id) => (
+              <li key={id} className="flex items-center gap-3 border border-paper/20 bg-ink/35 px-4 py-3.5 backdrop-blur-sm">
+                <OfferIcon name={id} className="h-6 w-6 shrink-0 text-bronze-light" />
+                <span className="text-sm font-medium leading-6 text-paper">{h.offers[id]}</span>
+              </li>
+            ))}
+          </motion.ul>
+          <motion.div {...up(0.7)} className="mt-9">
             <a href="#work" className="link-underline group text-sm font-medium text-paper hover:text-bronze-light">
               {h.secondary}
               <ArrowIcon className="h-4 w-4 transition-transform duration-500 ease-editorial ltr:group-hover:translate-x-1 rtl:group-hover:-translate-x-1" />
@@ -64,7 +75,7 @@ export default function Hero() {
         </div>
 
         <motion.div
-          className="lg:col-span-5 xl:col-span-4 xl:col-start-9"
+          className="lg:col-span-5"
           initial={{ opacity: 0, y: 40 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 1.2, ease, delay: 0.55 }}

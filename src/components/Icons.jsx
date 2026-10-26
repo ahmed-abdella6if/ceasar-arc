@@ -49,6 +49,33 @@ export function ServiceIcon({ name, className = 'h-10 w-10' }) {
   }
 }
 
+export function OfferIcon({ name, className = 'h-6 w-6' }) {
+  switch (name) {
+    case 'warranty': // shield with check
+      return (
+        <svg viewBox="0 0 24 24" className={className} {...base}>
+          <path d="M12 3l7.5 3v5.5c0 4.6-3.2 8.4-7.5 9.5-4.3-1.1-7.5-4.9-7.5-9.5V6z" />
+          <path d="M8.5 12l2.5 2.5 4.5-5" />
+        </svg>
+      )
+    case 'design': // isometric cube over a plan line
+      return (
+        <svg viewBox="0 0 24 24" className={className} {...base}>
+          <path d="M12 3l7 4v8l-7 4-7-4V7z" />
+          <path d="M5 7l7 4 7-4M12 11v8" />
+        </svg>
+      )
+    case 'visit': // location pin
+    default:
+      return (
+        <svg viewBox="0 0 24 24" className={className} {...base}>
+          <path d="M12 21s7-6.1 7-11.5A7 7 0 005 9.5C5 14.9 12 21 12 21z" />
+          <circle cx="12" cy="9.5" r="2.5" />
+        </svg>
+      )
+  }
+}
+
 export function ArrowIcon({ className = 'h-4 w-4' }) {
   // Points "forward": left in Arabic (RTL), right in English (LTR)
   return (

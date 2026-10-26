@@ -18,8 +18,8 @@ npm run preview  # preview the production build
 | What | File |
 | --- | --- |
 | WhatsApp number, phone, email, address, hours, social links | `src/config/site.js` |
-| Before/after projects, gallery, hero, about and CTA images, services, principles, contact times (text as `{ ar, en }`) | `src/data/content.js` |
-| All interface text in both languages, plus the WhatsApp message templates | `src/i18n/strings.js` |
+| Before/after projects, gallery, hero, about and CTA images, services, principles, contact times, form governorates (text as `{ ar, en }`) | `src/data/content.js` |
+| All interface text in both languages (hero slogan and offers, form labels and errors), plus the WhatsApp message templates | `src/i18n/strings.js` |
 | Phone normalization and the wa.me link | `src/lib/whatsapp.js` |
 | Logo and favicon files | `public/brand/` |
 | Page title, SEO description, Open Graph tags | `index.html` |

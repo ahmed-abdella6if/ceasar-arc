@@ -7,7 +7,7 @@ export const strings = {
     meta: {
       title: 'Caesar Architecture | تصميم معماري وداخلي وتشطيبات',
       description:
-        'Caesar Architecture — مكتب تصميم معماري وتصميم داخلي وتشطيبات في مصر. من أول فكرة لآخر تفصيلة: تصميم راقي وتنفيذ متقن واهتمام بكل تفصيلة. اطلب معاينة لمشروعك.',
+        'Caesar Architecture — مكتب تصميم معماري وتصميم داخلي وتشطيبات في مصر. مش بس بنشطّب، إحنا بنضمن: ضمان 5 سنين على التشطيب، تصميم 2D و 3D مجانًا، ومعاينة مجانية.',
     },
     skip: 'تخطي إلى المحتوى',
     brandDescription:
@@ -27,13 +27,19 @@ export const strings = {
       switchLabel: 'Switch to English',
     },
     hero: {
-      headlineA: 'من أول فكرة',
-      headlineAccent: 'لآخر',
-      headlineB: 'تفصيلة',
+      headlineA: 'مش بس بنشطّب،',
+      headlineAccent: 'إحنا بنضمن',
+      headlineB: '',
       text: 'بنحوّل المساحات لرؤية متكاملة تجمع بين التصميم الراقي والتنفيذ المتقن، مع اهتمام بكل تفصيلة من البداية للنهاية.',
       secondary: 'اكتشف أعمالنا',
       descriptor: 'استوديو تصميم معماري وداخلي وتشطيبات',
       scrollLabel: 'انزل لقسم الأعمال',
+      offersLabel: 'مميزات التعامل معانا',
+      offers: {
+        warranty: 'ضمان 5 سنين على التشطيب',
+        design: 'تصميم 2D و 3D مجانًا',
+        visit: 'معاينة مجانية',
+      },
     },
     form: {
       eyebrow: 'Consultation',
@@ -43,6 +49,13 @@ export const strings = {
       namePlaceholder: 'اكتب اسمك',
       phone: 'رقم الموبايل',
       phoneHint: 'رقم مصري أو دولي بكود الدولة',
+      governorate: 'المحافظة',
+      governoratePlaceholder: 'اختار المحافظة',
+      place: 'المنطقة / المدينة',
+      placePlaceholder: 'مثال: التجمع الخامس',
+      area: 'المساحة',
+      areaPlaceholder: 'مثال: 150',
+      areaUnit: 'م²',
       time: 'الوقت المناسب للتواصل',
       timePlaceholder: 'اختار الوقت',
       submit: 'اطلب مكالمة',
@@ -52,6 +65,10 @@ export const strings = {
         nameInvalid: 'من فضلك اكتب اسم صحيح.',
         phoneRequired: 'من فضلك اكتب رقم الموبايل.',
         phoneInvalid: 'الرقم غير صحيح. اكتب رقم مصري (مثال: 01012345678) أو رقم دولي يبدأ بـ + وكود الدولة.',
+        governorateRequired: 'من فضلك اختار المحافظة.',
+        placeRequired: 'من فضلك اكتب المنطقة أو المدينة.',
+        areaRequired: 'من فضلك اكتب المساحة بالمتر المربع.',
+        areaInvalid: 'اكتب المساحة كرقم بالمتر المربع (مثال: 150).',
         timeRequired: 'من فضلك اختار الوقت المناسب للتواصل.',
       },
       readyA: 'رسالتك جاهزة على واتساب — اضغط',
@@ -108,11 +125,14 @@ export const strings = {
     close: 'إغلاق',
     whatsapp: {
       chat: 'مرحبًا Caesar Architecture، حابب أتكلم معاكم عن مشروعي.',
-      consultation: ({ name, phone, time }) =>
+      consultation: ({ name, phone, governorate, place, area, time }) =>
         [
           'طلب استشارة جديدة - Caesar Architecture',
           `الاسم: ${name}`,
           `رقم الموبايل: ${phone}`,
+          `المحافظة: ${governorate}`,
+          `المنطقة / المدينة: ${place}`,
+          `المساحة: ${area} م²`,
           `الوقت المناسب للتواصل: ${time}`,
           'العميل مهتم بمناقشة مشروع تشطيبات أو تصميم داخلي.',
         ].join('\n'),
@@ -123,7 +143,7 @@ export const strings = {
     meta: {
       title: 'Caesar Architecture | Architecture, Interiors & Finishing',
       description:
-        'Caesar Architecture is an Egyptian architecture, interior design and finishing studio. From the first idea to the final detail: refined design, precise execution. Request a site visit.',
+        'Caesar Architecture is an Egyptian architecture, interior design and finishing studio. We don’t just finish — we guarantee: a 5-year finishing warranty, free 2D & 3D design and a free site visit.',
     },
     skip: 'Skip to content',
     brandDescription:
@@ -143,13 +163,19 @@ export const strings = {
       switchLabel: 'التحويل إلى العربية',
     },
     hero: {
-      headlineA: 'From the first idea',
-      headlineAccent: 'to the final',
-      headlineB: 'detail',
+      headlineA: 'We don’t just finish —',
+      headlineAccent: 'we guarantee.',
+      headlineB: '',
       text: 'We turn spaces into a complete vision — refined design and precise execution, with care for every detail from start to finish.',
       secondary: 'Explore our work',
       descriptor: 'Architecture, interior design & finishing studio',
       scrollLabel: 'Scroll to our work',
+      offersLabel: 'What you get with us',
+      offers: {
+        warranty: '5-year warranty on finishing',
+        design: 'Free 2D & 3D design',
+        visit: 'Free site visit',
+      },
     },
     form: {
       eyebrow: 'Consultation',
@@ -159,6 +185,13 @@ export const strings = {
       namePlaceholder: 'Your name',
       phone: 'Mobile number',
       phoneHint: 'Egyptian or international number with country code',
+      governorate: 'Governorate',
+      governoratePlaceholder: 'Choose governorate',
+      place: 'City / district',
+      placePlaceholder: 'e.g. New Cairo',
+      area: 'Area',
+      areaPlaceholder: 'e.g. 150',
+      areaUnit: 'm²',
       time: 'Best time to call',
       timePlaceholder: 'Choose a time',
       submit: 'Request a call',
@@ -168,6 +201,10 @@ export const strings = {
         nameInvalid: 'Please enter a valid name.',
         phoneRequired: 'Please enter your mobile number.',
         phoneInvalid: 'Invalid number. Use an Egyptian mobile (e.g. 01012345678) or an international number starting with + and the country code.',
+        governorateRequired: 'Please choose your governorate.',
+        placeRequired: 'Please enter your city or district.',
+        areaRequired: 'Please enter the area in square metres.',
+        areaInvalid: 'Enter the area as a number of square metres (e.g. 150).',
         timeRequired: 'Please choose the best time to call.',
       },
       readyA: 'Your message is ready in WhatsApp — press',
@@ -224,11 +261,14 @@ export const strings = {
     close: 'Close',
     whatsapp: {
       chat: "Hello Caesar Architecture, I'd like to talk to you about my project.",
-      consultation: ({ name, phone, time }) =>
+      consultation: ({ name, phone, governorate, place, area, time }) =>
         [
           'New consultation request - Caesar Architecture',
           `Name: ${name}`,
           `Mobile: ${phone}`,
+          `Governorate: ${governorate}`,
+          `City / district: ${place}`,
+          `Area: ${area} m²`,
           `Best time to call: ${time}`,
           'The client is interested in discussing a finishing or interior design project.',
         ].join('\n'),

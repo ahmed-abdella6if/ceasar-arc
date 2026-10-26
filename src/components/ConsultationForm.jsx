@@ -1,11 +1,18 @@
 import { useEffect, useId, useRef, useState } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
-import { contactTimes } from '../data/content.js'
-import { buildWhatsAppUrl, isWhatsAppConfigured, normalizePhone } from '../lib/whatsapp.js'
+import { contactTimes, governorates } from '../data/content.js'
+import { buildWhatsAppUrl, isWhatsAppConfigured, normalizePhone, toLatinDigits } from '../lib/whatsapp.js'
 import { useLang } from '../i18n/LanguageContext.jsx'
 import { WhatsAppIcon } from './Icons.jsx'
 
-const initial = { name: '', phone: '', time: '' }
+const initial = { name: '', phone: '', governorate: '', place: '', area: '', time: '' }
+const fieldOrder = ['name', 'phone', 'governorate', 'place', 'area', 'time']
+
+/** "١٥٠", "150 م", "120.5" → 150 / 120.5; anything else → NaN */
+function parseArea(raw) {
+  const cleaned = toLatinDigits(raw).replace(/[٫,]/g, '.').replace(/(م²|م2|م|m²|m2|sqm|m)\s*$/i, '').trim()
+  return /^\d+(\.\d+)?$/.test(cleaned) ? Number(cleaned) : NaN
+}
 
 function validate(values, e) {
   const errors = {}
@@ -15,6 +22,15 @@ function validate(values, e) {
 
   if (!values.phone.trim()) errors.phone = e.phoneRequired
   else if (!normalizePhone(values.phone).ok) errors.phone = e.phoneInvalid
+
+  if (!values.governorate) errors.governorate = e.governorateRequired
+  if (values.place.trim().length < 2) errors.place = e.placeRequired
+
+  if (!values.area.trim()) errors.area = e.areaRequired
+  else {
+    const area = parseArea(values.area)
+    if (!(area >= 5 && area <= 100000)) errors.area = e.areaInvalid
+  }
 
   if (!values.time) errors.time = e.timeRequired
   return errors
@@ -65,16 +81,20 @@ export default function ConsultationForm({ className = '' }) {
     const errs = validate(values, f.errors)
     setErrors(errs)
     if (Object.keys(errs).length) {
-      const first = ['name', 'phone', 'time'].find((k) => errs[k])
+      const first = fieldOrder.find((k) => errs[k])
       formRef.current?.elements[first]?.focus()
       return
     }
     if (!configured) return
 
     const time = contactTimes.find((c) => c.id === values.time)
+    const governorate = governorates.find((g) => g.id === values.governorate)
     const message = t.whatsapp.consultation({
       name: values.name.trim().replace(/\s+/g, ' '),
       phone: normalizePhone(values.phone).e164,
+      governorate: governorate ? governorate[lang] : values.governorate,
+      place: values.place.trim().replace(/\s+/g, ' '),
+      area: parseArea(values.area),
       time: time ? time[lang] : values.time,
     })
     const url = buildWhatsAppUrl(message)
@@ -110,7 +130,7 @@ export default function ConsultationForm({ className = '' }) {
         </h2>
         <p className="mt-3 text-sm leading-7 text-muted">{f.text}</p>
 
-        <div className="mt-7 space-y-6">
+        <div className="mt-7 space-y-5">
           <div>
             <label htmlFor={`${uid}-name`} className="text-xs text-muted">
               {f.name} <span className="text-bronze" aria-hidden="true">*</span>
@@ -140,25 +160,42 @@ export default function ConsultationForm({ className = '' }) {
             <FieldError id={`${uid}-phone-error`} message={errors.phone} />
           </div>
 
+          <div className="grid gap-5 sm:grid-cols-2">
+            <div>
+              <label htmlFor={`${uid}-governorate`} className="text-xs text-muted">
+                {f.governorate} <span className="text-bronze" aria-hidden="true">*</span>
+              </label>
+              <Select {...field('governorate')} placeholder={f.governoratePlaceholder} options={governorates} lang={lang} className={inputClass('governorate')} />
+              <FieldError id={`${uid}-governorate-error`} message={errors.governorate} />
+            </div>
+
+            <div>
+              <label htmlFor={`${uid}-place`} className="text-xs text-muted">
+                {f.place} <span className="text-bronze" aria-hidden="true">*</span>
+              </label>
+              <input {...field('place')} type="text" autoComplete="address-level2" maxLength={80} placeholder={f.placePlaceholder} className={inputClass('place')} />
+              <FieldError id={`${uid}-place-error`} message={errors.place} />
+            </div>
+          </div>
+
+          <div>
+            <label htmlFor={`${uid}-area`} className="text-xs text-muted">
+              {f.area} ({f.areaUnit}) <span className="text-bronze" aria-hidden="true">*</span>
+            </label>
+            <div className="relative">
+              <input {...field('area')} type="text" inputMode="decimal" maxLength={10} placeholder={f.areaPlaceholder} className={`${inputClass('area')} pe-10`} />
+              <span className="pointer-events-none absolute end-0 top-1/2 -translate-y-1/2 text-sm text-muted" aria-hidden="true">
+                {f.areaUnit}
+              </span>
+            </div>
+            <FieldError id={`${uid}-area-error`} message={errors.area} />
+          </div>
+
           <div>
             <label htmlFor={`${uid}-time`} className="text-xs text-muted">
               {f.time} <span className="text-bronze" aria-hidden="true">*</span>
             </label>
-            <div className="relative">
-              <select {...field('time')} className={`${inputClass('time')} cursor-pointer appearance-none pe-7 ${values.time ? '' : 'text-muted/60'}`}>
-                <option value="" disabled>
-                  {f.timePlaceholder}
-                </option>
-                {contactTimes.map((c) => (
-                  <option key={c.id} value={c.id} className="text-ink">
-                    {c[lang]}
-                  </option>
-                ))}
-              </select>
-              <svg viewBox="0 0 24 24" className="pointer-events-none absolute end-0 top-1/2 h-4 w-4 -translate-y-1/2 text-muted" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true">
-                <path d="M6 9l6 6 6-6" />
-              </svg>
-            </div>
+            <Select {...field('time')} placeholder={f.timePlaceholder} options={contactTimes} lang={lang} className={inputClass('time')} />
             <FieldError id={`${uid}-time-error`} message={errors.time} />
           </div>
         </div>
@@ -196,6 +233,27 @@ export default function ConsultationForm({ className = '' }) {
           )}
         </AnimatePresence>
       </form>
+    </div>
+  )
+}
+
+/** Underlined select matching the text inputs; option values are ids, labels follow the language. */
+function Select({ placeholder, options, lang, className, ...props }) {
+  return (
+    <div className="relative">
+      <select {...props} className={`${className} cursor-pointer appearance-none pe-7 ${props.value ? '' : 'text-muted/60'}`}>
+        <option value="" disabled>
+          {placeholder}
+        </option>
+        {options.map((o) => (
+          <option key={o.id} value={o.id} className="text-ink">
+            {o[lang]}
+          </option>
+        ))}
+      </select>
+      <svg viewBox="0 0 24 24" className="pointer-events-none absolute end-0 top-1/2 h-4 w-4 -translate-y-1/2 text-muted" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true">
+        <path d="M6 9l6 6 6-6" />
+      </svg>
     </div>
   )
 }
