@@ -2,6 +2,14 @@
  * Interface text in both languages. Business content (projects, services,
  * gallery captions) lives in src/data/content.js; contact details in src/config/site.js.
  */
+
+/**
+ * Joins Arabic message lines for WhatsApp. Each line ends with a right-to-left mark (U+200F)
+ * so lines that end in English or digits (brand name, phone, city) stay on their own line
+ * in the right order. *text* is WhatsApp bold.
+ */
+const RLM = '\u200F'
+const rtlLines = (lines) => lines.map((l) => (l ? `${l}${RLM}` : '')).join('\n')
 export const strings = {
   ar: {
     meta: {
@@ -126,16 +134,18 @@ export const strings = {
     whatsapp: {
       chat: 'مرحبًا Caesar Architecture، حابب أتكلم معاكم عن مشروعي.',
       consultation: ({ name, phone, governorate, place, area, time }) =>
-        [
-          'طلب استشارة جديدة - Caesar Architecture',
-          `الاسم: ${name}`,
-          `رقم الموبايل: ${phone}`,
-          `المحافظة: ${governorate}`,
-          `المنطقة / المدينة: ${place}`,
-          `المساحة: ${area} م²`,
-          `الوقت المناسب للتواصل: ${time}`,
+        rtlLines([
+          '*طلب استشارة جديدة* - Caesar Architecture',
+          '',
+          `*الاسم:* ${name}`,
+          `*رقم الموبايل:* ${phone}`,
+          `*المحافظة:* ${governorate}`,
+          `*المنطقة / المدينة:* ${place}`,
+          `*المساحة:* ${area} م²`,
+          `*الوقت المناسب للتواصل:* ${time}`,
+          '',
           'العميل مهتم بمناقشة مشروع تشطيبات أو تصميم داخلي.',
-        ].join('\n'),
+        ]),
     },
   },
 
@@ -263,13 +273,15 @@ export const strings = {
       chat: "Hello Caesar Architecture, I'd like to talk to you about my project.",
       consultation: ({ name, phone, governorate, place, area, time }) =>
         [
-          'New consultation request - Caesar Architecture',
-          `Name: ${name}`,
-          `Mobile: ${phone}`,
-          `Governorate: ${governorate}`,
-          `City / district: ${place}`,
-          `Area: ${area} m²`,
-          `Best time to call: ${time}`,
+          '*New consultation request - Caesar Architecture*',
+          '',
+          `*Name:* ${name}`,
+          `*Mobile:* ${phone}`,
+          `*Governorate:* ${governorate}`,
+          `*City / district:* ${place}`,
+          `*Area:* ${area} m²`,
+          `*Best time to call:* ${time}`,
+          '',
           'The client is interested in discussing a finishing or interior design project.',
         ].join('\n'),
     },
