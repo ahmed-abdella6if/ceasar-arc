@@ -1,0 +1,219 @@
+import { useEffect, useId, useRef, useState } from 'react'
+import { AnimatePresence, motion } from 'framer-motion'
+import { contactTimes } from '../data/content.js'
+import { buildWhatsAppUrl, isWhatsAppConfigured, normalizePhone } from '../lib/whatsapp.js'
+import { useLang } from '../i18n/LanguageContext.jsx'
+import { WhatsAppIcon } from './Icons.jsx'
+
+const initial = { name: '', phone: '', time: '' }
+
+function validate(values, e) {
+  const errors = {}
+  const name = values.name.trim().replace(/\s+/g, ' ')
+  if (!name) errors.name = e.nameRequired
+  else if (name.length < 2 || !/\p{L}/u.test(name)) errors.name = e.nameInvalid
+
+  if (!values.phone.trim()) errors.phone = e.phoneRequired
+  else if (!normalizePhone(values.phone).ok) errors.phone = e.phoneInvalid
+
+  if (!values.time) errors.time = e.timeRequired
+  return errors
+}
+
+/**
+ * Consultation request card (shown in the hero) → WhatsApp handoff.
+ * Nothing is stored or sent to any server: the visitor's details are only
+ * placed into a pre-filled WhatsApp message that THEY choose to send.
+ */
+export default function ConsultationForm({ className = '' }) {
+  const { t, lang } = useLang()
+  const f = t.form
+  const uid = useId()
+  const formRef = useRef(null)
+  const [values, setValues] = useState(initial)
+  const [errors, setErrors] = useState({})
+  const [submitted, setSubmitted] = useState(false)
+  const [handoffUrl, setHandoffUrl] = useState('')
+  const configured = isWhatsAppConfigured()
+
+  // Re-translate visible errors when the language changes
+  useEffect(() => {
+    if (submitted) setErrors(validate(values, f.errors))
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [lang])
+
+  // Any "#contact" link (navbar CTA, footer…) scrolls here and puts the cursor in the first field
+  useEffect(() => {
+    const onClick = (e) => {
+      if (!e.target.closest?.('a[href="#contact"]')) return
+      setTimeout(() => formRef.current?.elements.name?.focus({ preventScroll: true }), 700)
+    }
+    document.addEventListener('click', onClick)
+    return () => document.removeEventListener('click', onClick)
+  }, [])
+
+  const onChange = (e) => {
+    const next = { ...values, [e.target.name]: e.target.value }
+    setValues(next)
+    if (submitted) setErrors(validate(next, f.errors))
+    setHandoffUrl('')
+  }
+
+  const onSubmit = (e) => {
+    e.preventDefault()
+    setSubmitted(true)
+    const errs = validate(values, f.errors)
+    setErrors(errs)
+    if (Object.keys(errs).length) {
+      const first = ['name', 'phone', 'time'].find((k) => errs[k])
+      formRef.current?.elements[first]?.focus()
+      return
+    }
+    if (!configured) return
+
+    const time = contactTimes.find((c) => c.id === values.time)
+    const message = t.whatsapp.consultation({
+      name: values.name.trim().replace(/\s+/g, ' '),
+      phone: normalizePhone(values.phone).e164,
+      time: time ? time[lang] : values.time,
+    })
+    const url = buildWhatsAppUrl(message)
+    setHandoffUrl(url)
+
+    // Opens the WhatsApp app on phones, or WhatsApp Web / wa.me on desktop
+    const win = window.open(url, '_blank')
+    if (win) win.opener = null
+    else window.location.href = url // pop-up blocked → open in the same tab
+  }
+
+  const field = (name) => ({
+    id: `${uid}-${name}`,
+    name,
+    value: values[name],
+    onChange,
+    required: true,
+    'aria-invalid': Boolean(errors[name]) || undefined,
+    'aria-describedby': errors[name] ? `${uid}-${name}-error` : undefined,
+  })
+
+  const inputClass = (name) =>
+    `w-full border-0 border-b bg-transparent px-0 pb-2.5 pt-1.5 text-base font-light text-ink outline-none transition-colors duration-300 placeholder:text-muted/50 focus:border-bronze focus:ring-0 ${
+      errors[name] ? 'border-red-700/70' : 'border-ink/20'
+    }`
+
+  return (
+    <div id="contact" className={`scroll-mt-24 bg-paper text-ink shadow-[0_30px_80px_-30px_rgba(0,0,0,0.55)] ${className}`}>
+      <form ref={formRef} onSubmit={onSubmit} noValidate className="p-6 sm:p-8 lg:p-9" aria-labelledby={`${uid}-title`} aria-describedby={`${uid}-note`}>
+        <p className="eyebrow text-bronze">{f.eyebrow}</p>
+        <h2 id={`${uid}-title`} className="mt-3 font-display text-2xl font-light leading-snug sm:text-[1.75rem]">
+          {f.title}
+        </h2>
+        <p className="mt-3 text-sm leading-7 text-muted">{f.text}</p>
+
+        <div className="mt-7 space-y-6">
+          <div>
+            <label htmlFor={`${uid}-name`} className="text-xs text-muted">
+              {f.name} <span className="text-bronze" aria-hidden="true">*</span>
+            </label>
+            <input {...field('name')} type="text" autoComplete="name" maxLength={80} placeholder={f.namePlaceholder} className={inputClass('name')} />
+            <FieldError id={`${uid}-name-error`} message={errors.name} />
+          </div>
+
+          <div>
+            <label htmlFor={`${uid}-phone`} className="text-xs text-muted">
+              {f.phone} <span className="text-bronze" aria-hidden="true">*</span>
+            </label>
+            <input
+              {...field('phone')}
+              type="tel"
+              inputMode="tel"
+              autoComplete="tel"
+              maxLength={22}
+              dir="ltr"
+              placeholder="01X XXXX XXXX"
+              aria-describedby={[`${uid}-phone-hint`, errors.phone && `${uid}-phone-error`].filter(Boolean).join(' ')}
+              className={`${inputClass('phone')} rtl:text-right`}
+            />
+            <p id={`${uid}-phone-hint`} className="mt-1.5 text-[0.7rem] text-muted/80">
+              {f.phoneHint}
+            </p>
+            <FieldError id={`${uid}-phone-error`} message={errors.phone} />
+          </div>
+
+          <div>
+            <label htmlFor={`${uid}-time`} className="text-xs text-muted">
+              {f.time} <span className="text-bronze" aria-hidden="true">*</span>
+            </label>
+            <div className="relative">
+              <select {...field('time')} className={`${inputClass('time')} cursor-pointer appearance-none pe-7 ${values.time ? '' : 'text-muted/60'}`}>
+                <option value="" disabled>
+                  {f.timePlaceholder}
+                </option>
+                {contactTimes.map((c) => (
+                  <option key={c.id} value={c.id} className="text-ink">
+                    {c[lang]}
+                  </option>
+                ))}
+              </select>
+              <svg viewBox="0 0 24 24" className="pointer-events-none absolute end-0 top-1/2 h-4 w-4 -translate-y-1/2 text-muted" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true">
+                <path d="M6 9l6 6 6-6" />
+              </svg>
+            </div>
+            <FieldError id={`${uid}-time-error`} message={errors.time} />
+          </div>
+        </div>
+
+        <button type="submit" className="btn-dark group mt-8 w-full !py-4 text-base">
+          <WhatsAppIcon className="h-5 w-5" />
+          {f.submit}
+        </button>
+        <p id={`${uid}-note`} className="mt-3 text-center text-xs text-muted">
+          {f.note}
+        </p>
+
+        {!configured && (
+          <p role="alert" className="mt-5 border border-red-800/30 bg-red-50 p-3 text-xs leading-6 text-red-900">
+            {f.notConfigured}
+          </p>
+        )}
+
+        <AnimatePresence>
+          {handoffUrl && (
+            <motion.div
+              role="status"
+              initial={{ opacity: 0, y: 8 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0 }}
+              className="mt-5 border-s-2 border-bronze bg-sand/60 p-4 text-sm leading-7"
+            >
+              {f.readyA} <strong>{f.readySend}</strong> {f.readyB}
+              <br />
+              <span className="text-muted">{f.notOpened} </span>
+              <a href={handoffUrl} target="_blank" rel="noopener noreferrer" className="font-medium text-bronze underline underline-offset-4">
+                {f.openAgain}
+              </a>
+            </motion.div>
+          )}
+        </AnimatePresence>
+      </form>
+    </div>
+  )
+}
+
+function FieldError({ id, message }) {
+  return (
+    <AnimatePresence initial={false}>
+      {message && (
+        <motion.p
+          id={id}
+          initial={{ opacity: 0, height: 0 }}
+          animate={{ opacity: 1, height: 'auto' }}
+          exit={{ opacity: 0, height: 0 }}
+          className="mt-1.5 text-xs leading-6 text-red-800"
+        >
+          {message}
+        </motion.p>
+      )}
+    </AnimatePresence>
+  )
+}
