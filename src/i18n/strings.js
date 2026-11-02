@@ -173,7 +173,7 @@ export const strings = {
       switchLabel: 'التحويل إلى العربية',
     },
     hero: {
-      headlineA: 'We don’t just finish —',
+      headlineA: 'We don’t just finish —', // non-breaking space keeps the dash with "finish" on phones
       headlineAccent: 'we guarantee.',
       headlineB: '',
       text: 'We turn spaces into a complete vision — refined design and precise execution, with care for every detail from start to finish.',
