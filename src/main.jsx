@@ -3,7 +3,11 @@ import ReactDOM from 'react-dom/client'
 import { MotionConfig } from 'framer-motion'
 import App from './App.jsx'
 import { LanguageProvider } from './i18n/LanguageContext.jsx'
+import { initMetaPixel } from './lib/metaPixel.js'
 import './index.css'
+
+// Outside React so StrictMode / re-renders can't initialize it twice
+initMetaPixel()
 
 ReactDOM.createRoot(document.getElementById('root')).render(
   <React.StrictMode>

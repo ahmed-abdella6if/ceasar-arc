@@ -36,6 +36,23 @@ Every project listed in `beforeAfterProjects` gets a slider. For an upright phot
 
 For the before/after slider, use two photos taken from the same angle. Landscape photos at least 1600px wide work best. The layout ratios are fixed, so photos of any size will fit.
 
+## Meta Pixel (Facebook / Instagram ads)
+
+The Pixel ID is `metaPixelId` in `src/config/site.js` (set it to `''` to turn tracking off). The code is in `src/lib/metaPixel.js` and starts once from `src/main.jsx`.
+
+| Event | When it fires | Parameters |
+| --- | --- | --- |
+| `PageView` | Once per visit (the site is one page; `#section` links and the language switch are not counted as new pages) | — |
+| `Lead` | The consultation form passes validation and opens WhatsApp. Once per page load. Not sent for invalid submits or the "open WhatsApp again" link | `form_name`, `content_name`, `content_category`, `page_url` |
+| `Contact` | Click on any WhatsApp, phone (`tel:`) or email (`mailto:`) link | `contact_method` (WhatsApp / Phone / Email), `button_type` (navbar, footer, final_cta…), `content_name`, `page_url` |
+| `ContactButtonClick` (custom) | Click on a "Contact / Request a visit" button that scrolls to the form | `contact_method`, `button_type`, `page_url` |
+
+No form contents, names, phone numbers or emails are sent. Repeated clicks on the same link within one second count once.
+
+**Test with Meta Pixel Helper (Chrome extension):** open the live site, click the extension. You should see `PageView`. Click a WhatsApp / phone / email link and you should see `Contact` with its parameters. Submit the form with valid details and you should see `Lead`.
+
+**Verify in Events Manager:** Events Manager → your Pixel → **Test events**, enter the site URL, and repeat the clicks above. Events show within seconds. The **Overview** tab shows them within about 20 minutes.
+
 ## Before deploying
 
 - Confirm the four services and the before/after project titles and descriptions with the owner.

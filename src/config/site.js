@@ -19,6 +19,12 @@ export const site = {
    */
   whatsappNumber: '201555507238',
 
+  /**
+   * Meta (Facebook / Instagram) Pixel ID for ad tracking — see src/lib/metaPixel.js.
+   * Leave as '' to turn all Meta tracking off.
+   */
+  metaPixelId: '2515139542304777',
+
   contact: {
     /** Shown to visitors and used for tel: links. */
     phoneDisplay: '01555507238',

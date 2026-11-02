@@ -2,6 +2,7 @@ import { useEffect, useId, useRef, useState } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
 import { contactTimes, governorates } from '../data/content.js'
 import { buildWhatsAppUrl, isWhatsAppConfigured, normalizePhone, toLatinDigits } from '../lib/whatsapp.js'
+import { trackLead } from '../lib/metaPixel.js'
 import { useLang } from '../i18n/LanguageContext.jsx'
 import { WhatsAppIcon } from './Icons.jsx'
 
@@ -99,6 +100,7 @@ export default function ConsultationForm({ className = '' }) {
     })
     const url = buildWhatsAppUrl(message)
     setHandoffUrl(url)
+    trackLead('consultation_form') // validated request handed to WhatsApp — no form contents are sent
 
     // Opens the WhatsApp app on phones, or WhatsApp Web / wa.me on desktop
     const win = window.open(url, '_blank')
@@ -226,7 +228,8 @@ export default function ConsultationForm({ className = '' }) {
               {f.readyA} <strong>{f.readySend}</strong> {f.readyB}
               <br />
               <span className="text-muted">{f.notOpened} </span>
-              <a href={handoffUrl} target="_blank" rel="noopener noreferrer" className="font-medium text-bronze underline underline-offset-4">
+              {/* Retry link for the same request: already counted as a Lead, so not tracked as Contact */}
+              <a href={handoffUrl} target="_blank" rel="noopener noreferrer" data-pixel-ignore className="font-medium text-bronze underline underline-offset-4">
                 {f.openAgain}
               </a>
             </motion.div>
