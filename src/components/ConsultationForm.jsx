@@ -2,6 +2,7 @@ import { useEffect, useId, useRef, useState } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
 import { contactTimes, governorates, propertyStatuses, startTimeframes } from '../data/content.js'
 import { buildWhatsAppUrl, isWhatsAppConfigured, normalizePhone, toLatinDigits } from '../lib/whatsapp.js'
+import { saveLead } from '../lib/leads.js'
 import { trackLead } from '../lib/metaPixel.js'
 import { useLang } from '../i18n/LanguageContext.jsx'
 import { WhatsAppIcon } from './Icons.jsx'
@@ -20,6 +21,8 @@ function parseBudget(raw) {
   const cleaned = toLatinDigits(raw).replace(/جنيه|egp/gi, '').replace(/[,٬\s]/g, '')
   return /^\d+$/.test(cleaned) ? Number(cleaned) : NaN
 }
+
+const arLabel = (options, id) => options.find((o) => o.id === id)?.ar ?? id
 
 function validate(values, e) {
   const errors = {}
@@ -48,9 +51,9 @@ function validate(values, e) {
 }
 
 /**
- * Consultation request card (shown in the hero) → WhatsApp handoff.
- * Nothing is stored or sent to any server: the visitor's details are only
- * placed into a pre-filled WhatsApp message that THEY choose to send.
+ * Consultation request card (shown in the hero) → Google Sheet + WhatsApp handoff.
+ * A valid request is saved to the office's sheet (src/lib/leads.js) and placed into
+ * a pre-filled WhatsApp message that the visitor chooses to send.
  */
 export default function ConsultationForm({ className = '' }) {
   const { t, lang } = useLang()
@@ -113,6 +116,20 @@ export default function ConsultationForm({ className = '' }) {
     const url = buildWhatsAppUrl(message)
     setHandoffUrl(url)
     trackLead('consultation_form') // validated request handed to WhatsApp — no form contents are sent
+    // The sheet always stores Arabic labels so filters work across both site languages
+    saveLead({
+      name: values.name.trim().replace(/\s+/g, ' '),
+      phone: normalizePhone(values.phone).e164,
+      governorate: arLabel(governorates, values.governorate),
+      place: values.place.trim().replace(/\s+/g, ' '),
+      area: parseArea(values.area),
+      time: arLabel(contactTimes, values.time),
+      status: arLabel(propertyStatuses, values.status),
+      startDate: arLabel(startTimeframes, values.startDate),
+      budget: parseBudget(values.budget),
+      lang,
+      website: formRef.current?.elements.website?.value || '',
+    })
 
     // Opens the WhatsApp app on phones, or WhatsApp Web / wa.me on desktop
     const win = window.open(url, '_blank')
@@ -143,6 +160,9 @@ export default function ConsultationForm({ className = '' }) {
           {f.title}
         </h2>
         <p className="mt-3 text-sm leading-7 text-muted">{f.text}</p>
+
+        {/* Spam trap: hidden from people, bots fill it and the sheet ignores those requests */}
+        <input type="text" name="website" tabIndex={-1} autoComplete="off" aria-hidden="true" className="hidden" />
 
         <div className="mt-7 space-y-5">
           <div>

@@ -25,6 +25,12 @@ export const site = {
    */
   metaPixelId: '2515139542304777',
 
+  /**
+   * Google Sheets web-app URL that saves consultation requests — see README.md.
+   * Leave as '' to turn saving off (the form still opens WhatsApp).
+   */
+  leadsWebhookUrl: '',
+
   contact: {
     /** Shown to visitors and used for tel: links. */
     phoneDisplay: '01555507238',

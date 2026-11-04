@@ -2,7 +2,7 @@
 
 Bilingual landing page for Caesar Architecture: Arabic (RTL, the default) and English (LTR). Built with React, Vite, Tailwind CSS and Framer Motion.
 Visitors switch languages with the EN / عربي button in the navbar or footer. The choice is remembered, and `?lang=en` links straight to English.
-The consultation form sits in the hero, so it is the first thing visitors see. There is no backend: the form opens WhatsApp with a pre-filled message, and the site never stores or sends visitor data anywhere else.
+The consultation form sits in the hero, so it is the first thing visitors see. There is no backend: a valid request is saved to the office's Google Sheet (once `leadsWebhookUrl` is set) and the form opens WhatsApp with a pre-filled message. Visitor details go nowhere else.
 
 ## Run
 
@@ -17,7 +17,7 @@ npm run preview  # preview the production build
 
 | What | File |
 | --- | --- |
-| WhatsApp number, phone, email, address, hours, social links | `src/config/site.js` |
+| WhatsApp number, phone, email, address, hours, social links, Meta Pixel ID, Google Sheet URL | `src/config/site.js` |
 | Before/after projects, gallery, hero, about and CTA images, services, principles, contact times and the other form dropdown options (text as `{ ar, en }`) | `src/data/content.js` |
 | All interface text in both languages (hero slogan and offers, form labels and errors), plus the WhatsApp message templates | `src/i18n/strings.js` |
 | Phone normalization and the wa.me link | `src/lib/whatsapp.js` |
@@ -35,6 +35,19 @@ Every project listed in `beforeAfterProjects` gets a slider. For an upright phot
 3. If a crop looks off, adjust the matching `position` / `beforePosition` / `afterPosition` value (CSS `object-position`, for example `'50% 30%'`).
 
 For the before/after slider, use two photos taken from the same angle. Landscape photos at least 1600px wide work best. The layout ratios are fixed, so photos of any size will fit.
+
+## Saving leads to Google Sheets
+
+Each valid form request becomes a row in a sheet the office owns. The row is saved when the form opens WhatsApp, even if the visitor then doesn't press Send. If saving fails, the visitor still continues to WhatsApp.
+
+1. Create a new Google Sheet with the account that should own the leads.
+2. Open **Extensions → Apps Script**, delete the sample code, paste all of `google-apps-script/leads.gs`, and save.
+3. Click **Deploy → New deployment**, choose **Web app**, set **Execute as: Me** and **Who has access: Anyone**, then **Deploy** and approve the permissions.
+4. Copy the **Web app URL** (it ends in `/exec`) into `leadsWebhookUrl` in `src/config/site.js`, then push.
+
+"Anyone" lets the site send rows without a login. It does not let anyone read the sheet, which stays private to the people you share it with. After changing the script, use **Deploy → Manage deployments → Edit → New version**, or the old code keeps running.
+
+The web-app URL is visible in the site's code, so someone could send fake rows. The script checks every field and ignores requests that fill the hidden spam field. If fake rows appear, create a new deployment and update the URL.
 
 ## Meta Pixel (Facebook / Instagram ads)
 
