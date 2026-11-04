@@ -1,6 +1,6 @@
 import { useEffect, useId, useRef, useState } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
-import { budgetRanges, contactTimes, governorates, propertyStatuses, startTimeframes } from '../data/content.js'
+import { contactTimes, governorates, propertyStatuses, startTimeframes } from '../data/content.js'
 import { buildWhatsAppUrl, isWhatsAppConfigured, normalizePhone, toLatinDigits } from '../lib/whatsapp.js'
 import { trackLead } from '../lib/metaPixel.js'
 import { useLang } from '../i18n/LanguageContext.jsx'
@@ -13,6 +13,12 @@ const fieldOrder = ['name', 'phone', 'governorate', 'place', 'area', 'time', 'st
 function parseArea(raw) {
   const cleaned = toLatinDigits(raw).replace(/[٫,]/g, '.').replace(/(م²|م2|م|m²|m2|sqm|m)\s*$/i, '').trim()
   return /^\d+(\.\d+)?$/.test(cleaned) ? Number(cleaned) : NaN
+}
+
+/** "٥٠٠٬٠٠٠", "500,000 جنيه", "EGP 500000" → 500000; anything else → NaN */
+function parseBudget(raw) {
+  const cleaned = toLatinDigits(raw).replace(/جنيه|egp/gi, '').replace(/[,٬\s]/g, '')
+  return /^\d+$/.test(cleaned) ? Number(cleaned) : NaN
 }
 
 function validate(values, e) {
@@ -36,7 +42,8 @@ function validate(values, e) {
   if (!values.time) errors.time = e.timeRequired
   if (!values.status) errors.status = e.statusRequired
   if (!values.startDate) errors.startDate = e.startDateRequired
-  if (!values.budget) errors.budget = e.budgetRequired
+  if (!values.budget.trim()) errors.budget = e.budgetRequired
+  else if (!(parseBudget(values.budget) >= 10000)) errors.budget = e.budgetInvalid
   return errors
 }
 
@@ -101,7 +108,7 @@ export default function ConsultationForm({ className = '' }) {
       time: label(contactTimes, values.time),
       status: label(propertyStatuses, values.status),
       startDate: label(startTimeframes, values.startDate),
-      budget: label(budgetRanges, values.budget),
+      budget: parseBudget(values.budget).toLocaleString('en-US'),
     })
     const url = buildWhatsAppUrl(message)
     setHandoffUrl(url)
@@ -226,7 +233,12 @@ export default function ConsultationForm({ className = '' }) {
             <label htmlFor={`${uid}-budget`} className="text-xs text-muted">
               {f.budget} <span className="text-bronze" aria-hidden="true">*</span>
             </label>
-            <Select {...field('budget')} placeholder={f.budgetPlaceholder} options={budgetRanges} lang={lang} className={inputClass('budget')} />
+            <div className="relative">
+              <input {...field('budget')} type="text" inputMode="numeric" maxLength={18} placeholder={f.budgetPlaceholder} className={`${inputClass('budget')} pe-12`} />
+              <span className="pointer-events-none absolute end-0 top-1/2 -translate-y-1/2 text-sm text-muted" aria-hidden="true">
+                {f.budgetUnit}
+              </span>
+            </div>
             <FieldError id={`${uid}-budget-error`} message={errors.budget} />
           </div>
         </div>
