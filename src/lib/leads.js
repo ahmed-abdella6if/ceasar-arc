@@ -15,6 +15,8 @@ export function saveLead(lead) {
   if (body === lastSaved) return // same request submitted twice
   lastSaved = body
 
-  // text/plain + no-cors is what Apps Script accepts from a browser; keepalive survives leaving the page
+  // sendBeacon hands the request to the browser, so it still goes out when WhatsApp takes over the screen
+  if (navigator.sendBeacon?.(url, body)) return
+  // text/plain + no-cors is what Apps Script accepts from a browser
   fetch(url, { method: 'POST', mode: 'no-cors', keepalive: true, headers: { 'Content-Type': 'text/plain' }, body }).catch(() => {})
 }
