@@ -29,7 +29,7 @@ export const site = {
    * Google Sheets web-app URL that saves consultation requests — see README.md.
    * Leave as '' to turn saving off (the form still opens WhatsApp).
    */
-  leadsWebhookUrl: '',
+  leadsWebhookUrl: 'https://script.google.com/macros/s/AKfycbxM7POpZG2XcBm632zao0sh45VoTVOpK2uuKVZyIrIXkKctZhbhALafuX9d0ILkVP7J/exec',
 
   contact: {
     /** Shown to visitors and used for tel: links. */
