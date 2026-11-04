@@ -1,13 +1,13 @@
 import { useEffect, useId, useRef, useState } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
-import { contactTimes, governorates } from '../data/content.js'
+import { budgetRanges, contactTimes, governorates, propertyStatuses, startTimeframes } from '../data/content.js'
 import { buildWhatsAppUrl, isWhatsAppConfigured, normalizePhone, toLatinDigits } from '../lib/whatsapp.js'
 import { trackLead } from '../lib/metaPixel.js'
 import { useLang } from '../i18n/LanguageContext.jsx'
 import { WhatsAppIcon } from './Icons.jsx'
 
-const initial = { name: '', phone: '', governorate: '', place: '', area: '', time: '' }
-const fieldOrder = ['name', 'phone', 'governorate', 'place', 'area', 'time']
+const initial = { name: '', phone: '', governorate: '', place: '', area: '', time: '', status: '', startDate: '', budget: '' }
+const fieldOrder = ['name', 'phone', 'governorate', 'place', 'area', 'time', 'status', 'startDate', 'budget']
 
 /** "١٥٠", "150 م", "120.5" → 150 / 120.5; anything else → NaN */
 function parseArea(raw) {
@@ -34,6 +34,9 @@ function validate(values, e) {
   }
 
   if (!values.time) errors.time = e.timeRequired
+  if (!values.status) errors.status = e.statusRequired
+  if (!values.startDate) errors.startDate = e.startDateRequired
+  if (!values.budget) errors.budget = e.budgetRequired
   return errors
 }
 
@@ -88,15 +91,17 @@ export default function ConsultationForm({ className = '' }) {
     }
     if (!configured) return
 
-    const time = contactTimes.find((c) => c.id === values.time)
-    const governorate = governorates.find((g) => g.id === values.governorate)
+    const label = (options, id) => options.find((o) => o.id === id)?.[lang] ?? id
     const message = t.whatsapp.consultation({
       name: values.name.trim().replace(/\s+/g, ' '),
       phone: normalizePhone(values.phone).e164,
-      governorate: governorate ? governorate[lang] : values.governorate,
+      governorate: label(governorates, values.governorate),
       place: values.place.trim().replace(/\s+/g, ' '),
       area: parseArea(values.area),
-      time: time ? time[lang] : values.time,
+      time: label(contactTimes, values.time),
+      status: label(propertyStatuses, values.status),
+      startDate: label(startTimeframes, values.startDate),
+      budget: label(budgetRanges, values.budget),
     })
     const url = buildWhatsAppUrl(message)
     setHandoffUrl(url)
@@ -199,6 +204,30 @@ export default function ConsultationForm({ className = '' }) {
             </label>
             <Select {...field('time')} placeholder={f.timePlaceholder} options={contactTimes} lang={lang} className={inputClass('time')} />
             <FieldError id={`${uid}-time-error`} message={errors.time} />
+          </div>
+
+          <div>
+            <label htmlFor={`${uid}-status`} className="text-xs text-muted">
+              {f.status} <span className="text-bronze" aria-hidden="true">*</span>
+            </label>
+            <Select {...field('status')} placeholder={f.statusPlaceholder} options={propertyStatuses} lang={lang} className={inputClass('status')} />
+            <FieldError id={`${uid}-status-error`} message={errors.status} />
+          </div>
+
+          <div>
+            <label htmlFor={`${uid}-startDate`} className="text-xs text-muted">
+              {f.startDate} <span className="text-bronze" aria-hidden="true">*</span>
+            </label>
+            <Select {...field('startDate')} placeholder={f.startDatePlaceholder} options={startTimeframes} lang={lang} className={inputClass('startDate')} />
+            <FieldError id={`${uid}-startDate-error`} message={errors.startDate} />
+          </div>
+
+          <div>
+            <label htmlFor={`${uid}-budget`} className="text-xs text-muted">
+              {f.budget} <span className="text-bronze" aria-hidden="true">*</span>
+            </label>
+            <Select {...field('budget')} placeholder={f.budgetPlaceholder} options={budgetRanges} lang={lang} className={inputClass('budget')} />
+            <FieldError id={`${uid}-budget-error`} message={errors.budget} />
           </div>
         </div>
 

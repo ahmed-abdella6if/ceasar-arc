@@ -267,3 +267,30 @@ export const governorates = [
   { id: 'south-sinai', ar: 'جنوب سيناء', en: 'South Sinai' },
   { id: 'outside-egypt', ar: 'خارج مصر', en: 'Outside Egypt' },
 ]
+
+/** Dropdown options for the consultation form. The label in the visitor's language goes into the WhatsApp message. */
+export const propertyStatuses = [
+  { id: 'red-brick', ar: 'على الطوب الأحمر', en: 'Red Brick (Unfinished)' },
+  { id: 'semi-finished', ar: 'نصف تشطيب', en: 'Semi-Finished' },
+  { id: 'plastered', ar: 'على المحارة', en: 'Plastered' },
+  { id: 'fully-finished', ar: 'تشطيب كامل', en: 'Fully Finished' },
+  { id: 'other', ar: 'أخرى', en: 'Other' },
+]
+
+export const startTimeframes = [
+  { id: 'asap', ar: 'في أقرب وقت', en: 'As Soon As Possible' },
+  { id: '1-month', ar: 'خلال شهر', en: 'Within 1 Month' },
+  { id: '3-months', ar: 'خلال 3 شهور', en: 'Within 3 Months' },
+  { id: '6-months', ar: 'خلال 6 شهور', en: 'Within 6 Months' },
+  { id: 'undecided', ar: 'لسه بحدد', en: 'Not Decided Yet' },
+]
+
+export const budgetRanges = [
+  { id: 'under-300k', ar: 'أقل من 300,000 جنيه', en: 'Less than EGP 300,000' },
+  { id: '300k-500k', ar: 'من 300,000 إلى 500,000 جنيه', en: 'EGP 300,000 – 500,000' },
+  { id: '500k-750k', ar: 'من 500,000 إلى 750,000 جنيه', en: 'EGP 500,000 – 750,000' },
+  { id: '750k-1m', ar: 'من 750,000 إلى 1,000,000 جنيه', en: 'EGP 750,000 – 1,000,000' },
+  { id: '1m-1.5m', ar: 'من 1,000,000 إلى 1,500,000 جنيه', en: 'EGP 1,000,000 – 1,500,000' },
+  { id: 'over-1.5m', ar: 'أكثر من 1,500,000 جنيه', en: 'More than EGP 1,500,000' },
+  { id: 'undecided', ar: 'لسه محددتش ميزانية', en: 'Not Decided Yet' },
+]
