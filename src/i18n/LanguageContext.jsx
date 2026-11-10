@@ -24,12 +24,11 @@ export function LanguageProvider({ children }) {
   const [lang, setLangState] = useState(initialLang)
   const dir = lang === 'ar' ? 'rtl' : 'ltr'
 
-  // Keep <html>, the page title, the description and the URL in sync with the language
+  // Keep <html>, the description and the URL in sync with the language (the page title is set per page in App.jsx)
   useEffect(() => {
     const root = document.documentElement
     root.lang = lang
     root.dir = dir
-    document.title = strings[lang].meta.title
     document.querySelector('meta[name="description"]')?.setAttribute('content', strings[lang].meta.description)
     document.querySelector('meta[property="og:locale"]')?.setAttribute('content', lang === 'ar' ? 'ar_EG' : 'en_US')
 

@@ -2,7 +2,8 @@
  * Meta Pixel (Facebook / Instagram ads) — loaded once, from src/main.jsx.
  *
  * Events sent:
- *   PageView            once per page load (the site is a single page; #section links only scroll)
+ *   PageView            on page load, and on each move between Home and Our Work (src/lib/router.js);
+ *                       #section links and the language switch are not counted
  *   Lead                when the consultation form passes validation and opens WhatsApp
  *                       (see ConsultationForm.jsx) — at most once per page load
  *   Contact             click on a WhatsApp, phone (tel:) or email (mailto:) link
@@ -53,8 +54,8 @@ export function initMetaPixel() {
     /* eslint-enable */
   }
 
-  // The pixel normally sends an extra PageView whenever the URL changes. Here that only happens for
-  // #section scrolling and the language switch (?lang=), which are not new pages.
+  // The pixel normally sends a PageView on every URL change, including #section scrolling and the
+  // language switch (?lang=). Real page changes are reported by the router instead.
   window.fbq.disablePushState = true
   window.fbq('set', 'autoConfig', false, PIXEL_ID)
   window.fbq('init', PIXEL_ID)
@@ -62,6 +63,12 @@ export function initMetaPixel() {
 
   // One capture-phase listener for the whole page: fires before navigation and survives re-renders
   document.addEventListener('click', onDocumentClick, true)
+}
+
+/** Called by src/lib/router.js when the visitor moves to another page (Home ↔ Our Work). */
+export function trackPageView() {
+  if (!initialized || typeof window.fbq !== 'function') return
+  window.fbq('track', 'PageView')
 }
 
 /** Successful consultation request (validated + WhatsApp opened). Sent once per page load. */

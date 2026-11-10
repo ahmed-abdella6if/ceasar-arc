@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
 import { navLinks, site } from '../config/site.js'
 import { buildWhatsAppUrl } from '../lib/whatsapp.js'
+import { navHref, useRoute } from '../lib/router.js'
 import { useLang } from '../i18n/LanguageContext.jsx'
 import Logo from './Logo.jsx'
 import { WhatsAppIcon } from './Icons.jsx'
@@ -28,6 +29,8 @@ export function LanguageToggle({ className = '' }) {
 
 export default function Navbar() {
   const { t } = useLang()
+  const path = useRoute()
+  const current = (id) => (navHref(id) === path ? 'page' : undefined)
   const [scrolled, setScrolled] = useState(false)
   const [open, setOpen] = useState(false)
 
@@ -70,9 +73,13 @@ export default function Navbar() {
         <ul className="hidden items-center gap-8 lg:flex xl:gap-9">
           {navLinks.map((id) => (
             <li key={id}>
-              <a href={`#${id}`} className="group relative py-2 text-[0.92rem] font-normal">
+              <a href={navHref(id)} aria-current={current(id)} className="group relative py-2 text-[0.92rem] font-normal">
                 {t.nav[id]}
-                <span className="absolute -bottom-0.5 start-0 h-px w-0 bg-current transition-all duration-500 ease-editorial group-hover:w-full" />
+                <span
+                  className={`absolute -bottom-0.5 start-0 h-px bg-current transition-all duration-500 ease-editorial group-hover:w-full ${
+                    current(id) ? 'w-full' : 'w-0'
+                  }`}
+                />
               </a>
             </li>
           ))}
@@ -130,9 +137,12 @@ export default function Navbar() {
                     transition={{ duration: 0.6, ease, delay: 0.15 + i * 0.06 }}
                   >
                     <a
-                      href={`#${id}`}
+                      href={navHref(id)}
+                      aria-current={current(id)}
                       onClick={() => setOpen(false)}
-                      className="flex items-baseline justify-between border-b border-paper/10 py-4 font-display text-3xl font-light"
+                      className={`flex items-baseline justify-between border-b border-paper/10 py-4 font-display text-3xl font-light ${
+                        current(id) ? 'text-bronze-light' : ''
+                      }`}
                     >
                       {t.nav[id]}
                       <span className="font-latin text-sm italic text-paper/40">0{i + 1}</span>

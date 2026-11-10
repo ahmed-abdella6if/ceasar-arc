@@ -18,11 +18,24 @@ npm run preview  # preview the production build
 | What | File |
 | --- | --- |
 | WhatsApp number, phone, email, address, hours, social links, Meta Pixel ID, Google Sheet URL | `src/config/site.js` |
-| Before/after projects, gallery, hero, about and CTA images, services, principles, contact times and the other form dropdown options (text as `{ ar, en }`) | `src/data/content.js` |
+| Our Work page: before/after projects, site videos, 3D designs; also the gallery, hero, about and CTA images, services, principles, contact times and the other form dropdown options (text as `{ ar, en }`) | `src/data/content.js` |
 | All interface text in both languages (hero slogan and offers, form labels and errors), plus the WhatsApp message templates | `src/i18n/strings.js` |
 | Phone normalization and the wa.me link | `src/lib/whatsapp.js` |
 | Logo and favicon files | `public/brand/` |
 | Page title, SEO description, Open Graph tags | `index.html` |
+
+### Pages
+
+The site has two pages: Home (`/`) and Our Work (`/work`). Home shows one featured before/after project (`featured: true` in `beforeAfterProjects`) with links into Our Work. Our Work has three categories: Before & After, Site Videos and 3D Designs. Routing is in `src/lib/router.js`, with no extra library. Plain `<a href>` links work, and a `#section` link that only exists on Home (such as `#contact`) opens Home at that section. `vercel.json` serves the app for `/work`, so the link can be opened or shared directly.
+
+### Adding videos and 3D designs
+
+- **Videos:** put an MP4 in `public/videos/` with a poster image, and add it to `workVideos` in `src/data/content.js`, including `aspect` (for example `'9 / 16'` for phone videos). Keep each file under about 15 MB. To prepare a phone video:
+  ```bash
+  ffmpeg -i input.mp4 -c:v libx264 -crf 23 -preset slow -vf "scale=608:1080,setsar=1" -movflags +faststart -c:a aac -b:a 96k output.mp4
+  ```
+  `setsar=1` matters: some phone exports store portrait video as a square with stretched pixels.
+- **3D designs:** put a full image (up to 1600px) and a small one (`-sm`, up to 800px) in `public/images/3d/`, then add a `design(...)` line to `designs3d`. Use an existing `group` or add one to `designGroups`.
 
 ### Replacing the placeholder photos
 

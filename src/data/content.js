@@ -60,6 +60,7 @@ export const beforeAfterProjects = [
   },
   {
     id: 'reception-hallway',
+    featured: true, // shown as the preview on the Home page
     title: { ar: 'ريسبشن وممر', en: 'Reception & Hallway' },
     type: { ar: 'تشطيب كامل', en: 'Full finishing' },
     summary: {
@@ -283,4 +284,73 @@ export const startTimeframes = [
   { id: '3-months', ar: 'خلال 3 شهور', en: 'Within 3 Months' },
   { id: '6-months', ar: 'خلال 6 شهور', en: 'Within 6 Months' },
   { id: 'undecided', ar: 'لسه بحدد', en: 'Not Decided Yet' },
+]
+
+/**
+ * OUR WORK PAGE — videos (public/videos) and 3D designs (public/images/3d).
+ * Videos: H.264 MP4 with the index at the start so they begin playing before fully downloading,
+ * plus a poster image shown until play. Keep each file under ~15 MB.
+ */
+export const workVideos = [
+  {
+    id: 'reception-mouldings',
+    src: '/videos/reception-mouldings.mp4',
+    poster: '/videos/reception-mouldings-poster.jpg',
+    aspect: '9 / 16', // portrait phone video
+    duration: '0:27',
+    title: { ar: 'ريسبشن كلاسيك', en: 'Classic Reception' },
+    caption: { ar: 'بانوهات حوائط، إضاءة مخفية وأرضية رخام', en: 'Wall mouldings, cove lighting and a marble floor' },
+  },
+  {
+    id: 'marble-tv-walls',
+    src: '/videos/marble-tv-walls.mp4',
+    poster: '/videos/marble-tv-walls-poster.jpg',
+    aspect: '9 / 16', // portrait phone video
+    duration: '0:36',
+    title: { ar: 'حوائط تلفزيون', en: 'TV Feature Walls' },
+    caption: { ar: 'رخام، شرائح ديكورية وإضاءة مخفية', en: 'Marble, decorative slats and concealed lighting' },
+  },
+  {
+    id: 'marble-bathroom',
+    src: '/videos/marble-bathroom.mp4',
+    poster: '/videos/marble-bathroom-poster.jpg',
+    aspect: '9 / 16', // portrait phone video
+    duration: '0:25',
+    title: { ar: 'حمام رخام', en: 'Marble Bathroom' },
+    caption: { ar: 'حوض رخام، خلاطات ذهبي وفواصل زجاج', en: 'Marble basin, gold fixtures and glass partitions' },
+  },
+]
+
+/** 3D DESIGNS — grouped by project. `src` is the full image (viewer), `thumb` the small one (grid). */
+export const designGroups = [
+  { id: 'apartment', label: { ar: 'شقة سكنية', en: 'Residential Apartment' } },
+  { id: 'bedroom', label: { ar: 'غرفة نوم مزدوجة', en: 'Twin Bedroom' } },
+  { id: 'bathroom', label: { ar: 'حمام', en: 'Bathroom' } },
+]
+
+export const designViews = {
+  board: { ar: 'لوحة تصميم 3D', en: '3D design board' },
+  view: { ar: 'منظور 3D', en: '3D perspective' },
+  top: { ar: 'مسقط علوي 3D', en: '3D top view' },
+  plan: { ar: 'مخطط 2D', en: '2D plan' },
+}
+
+const D3 = '/images/3d'
+const design = (id, group, view, alt) => ({ id, group, view, src: `${D3}/${id}.jpg`, thumb: `${D3}/${id}-sm.jpg`, alt })
+
+export const designs3d = [
+  design('apartment-board', 'apartment', 'board', { ar: 'لوحة تصميم لشقة: ليفينج، سفرة، مطبخ، غرف نوم وحمام', en: 'Apartment design board: living, dining, kitchen, bedrooms and bathroom' }),
+  design('bedroom-view-1', 'bedroom', 'view', { ar: 'غرفة نوم بسريرين وحائط خشب وإضاءة معلقة', en: 'Twin bedroom with a timber wall and a pendant light' }),
+  design('bedroom-view-2', 'bedroom', 'view', { ar: 'خلفية سرير خشب بشرائح وإضاءة مخفية', en: 'Slatted timber headboard wall with hidden lighting' }),
+  design('bedroom-view-3', 'bedroom', 'view', { ar: 'منظور لغرفة النوم ودولاب أبيض بلمسات خشب', en: 'Bedroom view with a white wardrobe and timber accents' }),
+  design('bedroom-view-4', 'bedroom', 'view', { ar: 'دولاب وتسريحة بجوار باب الغرفة', en: 'Wardrobe and dressing unit beside the door' }),
+  design('bedroom-top-1', 'bedroom', 'top', { ar: 'مسقط علوي لغرفة النوم بأرضية رخام', en: 'Top view of the bedroom with a marble floor' }),
+  design('bedroom-top-2', 'bedroom', 'top', { ar: 'مسقط علوي يوضح توزيع السريرين والدولاب', en: 'Top view showing the beds and wardrobe layout' }),
+  design('bedroom-top-3', 'bedroom', 'top', { ar: 'مسقط علوي من زاوية الشباك', en: 'Top view from the window side' }),
+  design('bedroom-top-4', 'bedroom', 'top', { ar: 'مسقط علوي من زاوية الباب', en: 'Top view from the door side' }),
+  design('bathroom-view-1', 'bathroom', 'view', { ar: 'حمام بحوض معلق وشاور وشباك', en: 'Bathroom with a floating basin, shower and window' }),
+  design('bathroom-view-2', 'bathroom', 'view', { ar: 'مدخل الحمام بباب خشب وتكسيات رخام', en: 'Bathroom entrance with a timber door and marble cladding' }),
+  design('bathroom-view-3', 'bathroom', 'view', { ar: 'منظور لتكسيات الحمام الرخام', en: 'View of the marble bathroom cladding' }),
+  design('bathroom-top', 'bathroom', 'top', { ar: 'مسقط علوي للحمام يوضح التوزيع', en: 'Top view showing the bathroom layout' }),
+  design('bathroom-plan', 'bathroom', 'plan', { ar: 'مخطط 2D للحمام بالمقاسات', en: '2D bathroom plan with dimensions' }),
 ]

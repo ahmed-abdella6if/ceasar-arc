@@ -7,13 +7,14 @@ import SmartImage from './SmartImage.jsx'
 import { Reveal, SectionIndex } from './Reveal.jsx'
 import { ArrowIcon } from './Icons.jsx'
 
-export default function BeforeAfterSection() {
+/** All before/after projects — shown on the Our Work page (the Home page shows WorkPreview). */
+export default function BeforeAfterSection({ id = 'before-after' }) {
   const { t, L } = useLang()
   const [active, setActive] = useState(null)
   const projects = beforeAfterProjects
 
   return (
-    <section id="work" className="bg-paper py-24 sm:py-32 lg:py-40">
+    <section id={id} className="bg-paper py-24 sm:py-32 lg:py-40">
       <div className="container-site">
         <div className="grid gap-10 lg:grid-cols-12 lg:items-end">
           <Reveal className="lg:col-span-7">

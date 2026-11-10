@@ -1,5 +1,6 @@
 import { navLinks, site } from '../config/site.js'
 import { buildWhatsAppUrl } from '../lib/whatsapp.js'
+import { navHref } from '../lib/router.js'
 import { useLang } from '../i18n/LanguageContext.jsx'
 import Logo from './Logo.jsx'
 import { LanguageToggle } from './Navbar.jsx'
@@ -43,7 +44,7 @@ export default function Footer() {
           <ul className="mt-6 space-y-3">
             {navLinks.map((id) => (
               <li key={id}>
-                <a href={`#${id}`} className="text-paper/75 transition-colors hover:text-bronze-light">
+                <a href={navHref(id)} className="text-paper/75 transition-colors hover:text-bronze-light">
                   {t.nav[id]}
                 </a>
               </li>
