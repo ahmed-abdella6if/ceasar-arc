@@ -323,13 +323,11 @@ export const workVideos = [
 
 /** 3D DESIGNS — grouped by project. `src` is the full image (viewer), `thumb` the small one (grid). */
 export const designGroups = [
-  { id: 'apartment', label: { ar: 'شقة سكنية', en: 'Residential Apartment' } },
   { id: 'bedroom', label: { ar: 'غرفة نوم مزدوجة', en: 'Twin Bedroom' } },
   { id: 'bathroom', label: { ar: 'حمام', en: 'Bathroom' } },
 ]
 
 export const designViews = {
-  board: { ar: 'لوحة تصميم 3D', en: '3D design board' },
   view: { ar: 'منظور 3D', en: '3D perspective' },
   top: { ar: 'مسقط علوي 3D', en: '3D top view' },
   plan: { ar: 'مخطط 2D', en: '2D plan' },
@@ -339,7 +337,6 @@ const D3 = '/images/3d'
 const design = (id, group, view, alt) => ({ id, group, view, src: `${D3}/${id}.jpg`, thumb: `${D3}/${id}-sm.jpg`, alt })
 
 export const designs3d = [
-  design('apartment-board', 'apartment', 'board', { ar: 'لوحة تصميم لشقة: ليفينج، سفرة، مطبخ، غرف نوم وحمام', en: 'Apartment design board: living, dining, kitchen, bedrooms and bathroom' }),
   design('bedroom-view-1', 'bedroom', 'view', { ar: 'غرفة نوم بسريرين وحائط خشب وإضاءة معلقة', en: 'Twin bedroom with a timber wall and a pendant light' }),
   design('bedroom-view-2', 'bedroom', 'view', { ar: 'خلفية سرير خشب بشرائح وإضاءة مخفية', en: 'Slatted timber headboard wall with hidden lighting' }),
   design('bedroom-view-3', 'bedroom', 'view', { ar: 'منظور لغرفة النوم ودولاب أبيض بلمسات خشب', en: 'Bedroom view with a white wardrobe and timber accents' }),
